@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Πυροβολικό - Τιμές Μηδενισμού | GKARAS ROBOTICS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0f1a;
+            font-family: 'Segoe UI', 'Roboto', 'Orbitron', system-ui, -apple-system, sans-serif;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* fluid scaling: όλα τα μεγέθη βασίζονται στο viewport width (vw) */
+        .app-container {
+            width: 100%;
+            background: rgba(10, 14, 23, 0.96);
+            backdrop-filter: blur(4px);
+            padding: 4vw 3vw 6vw;
+        }
+
+        /* header - κεντραρισμένο, πλήρως ρευστό */
+        .header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3vw;
+            border-bottom: 0.6vw solid #2affb6;
+            padding-bottom: 4vw;
+            margin-bottom: 6vw;
+            text-align: center;
+        }
+
+        .logo {
+            text-align: center;
+            width: 100%;
+        }
+
+        .logo h1 {
+            font-size: clamp(2rem, 10vw, 8rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #e0eaff, #7fffd0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 2vw #00ffc3;
+            letter-spacing: 0.5vw;
+            line-height: 1.2;
+        }
+
+        .logo p {
+            font-size: clamp(0.9rem, 4vw, 3rem);
+            color: #6cffd0;
+            font-weight: bold;
+            font-family: monospace;
+            margin-top: 2vw;
+        }
+
+        .lang-switch {
+            display: flex;
+            justify-content: center;
+            gap: 5vw;
+            background: #0f1422cc;
+            padding: 2vw 5vw;
+            border-radius: 15vw;
+            backdrop-filter: blur(8px);
+            width: fit-content;
+        }
+
+        .lang-btn {
+            background: none;
+            border: none;
+            font-size: clamp(1rem, 4.5vw, 3rem);
+            font-weight: bold;
+            padding: 1.5vw 4vw;
+            border-radius: 10vw;
+            color: #bbd9ff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .lang-btn.active {
+            background: #00ccb0;
+            color: #0a0f1e;
+            box-shadow: 0 0 4vw #00ffe0;
+        }
+
+        /* κουμπί οδηγιών */
+        .instructions-toggle-btn {
+            background: linear-gradient(135deg, #1f3a4a, #0f2a38);
+            border: 0.4vw solid #2affb6;
+            border-radius: 15vw;
+            padding: 4vw 8vw;
+            width: 100%;
+            text-align: center;
+            font-size: clamp(1.2rem, 6vw, 4rem);
+            font-weight: bold;
+            color: #c0ffee;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 5vw;
+            box-shadow: 0 1vw 2vw rgba(0,0,0,0.4);
+        }
+
+        .instructions-toggle-btn:active {
+            transform: scale(0.98);
+        }
+
+        .instructions-wrapper {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
+            margin-bottom: 0;
+        }
+
+        .instructions-wrapper.show {
+            max-height: 200vw;
+            opacity: 1;
+            margin-bottom: 6vw;
+        }
+
+        .instructions {
+            background: #0a1022c9;
+            border-left: 1.5vw solid #2affb6;
+            border-radius: 6vw;
+            padding: 5vw;
+        }
+
+        .instructions h3 {
+            font-size: clamp(1.2rem, 5vw, 3.5rem);
+            color: #c0ffee;
+            margin-bottom: 3vw;
+        }
+
+        .instructions p {
+            font-size: clamp(1rem, 3.5vw, 2.5rem);
+            color: #ccdeee;
+            line-height: 1.5;
+        }
+
+        /* φόρμα βολών */
+        .shots-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8vw;
+            margin: 8vw 0 10vw;
+        }
+
+        .shot-card {
+            background: #0c1126dd;
+            border-radius: 10vw;
+            padding: 7vw 6vw;
+            border: 0.4vw solid #2effb0;
+            box-shadow: 0 2vw 4vw rgba(0,0,0,0.6);
+        }
+
+        .shot-header {
+            font-size: clamp(1.4rem, 7vw, 4.5rem);
+            font-weight: bold;
+            background: #1f2a46;
+            display: inline-block;
+            padding: 2vw 7vw;
+            border-radius: 20vw;
+            margin-bottom: 7vw;
+            color: #eef5ff;
+        }
+
+        .input-row {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 7vw;
+        }
+
+        .input-row label {
+            font-size: clamp(1rem, 5vw, 3rem);
+            font-weight: bold;
+            color: #9effcf;
+            margin-bottom: 2vw;
+        }
+
+        .input-row input {
+            background: #010515;
+            border: 0.4vw solid #2cffaa;
+            border-radius: 10vw;
+            padding: 5vw 6vw;
+            color: #fff;
+            font-size: clamp(1.1rem, 5.5vw, 3.5rem);
+            font-family: monospace;
+            width: 100%;
+            outline: none;
+        }
+
+        .input-row input:focus {
+            border-color: #ffd966;
+            box-shadow: 0 0 0 1.5vw rgba(255,200,0,0.3);
+        }
+
+        .unit-hint {
+            font-size: clamp(0.8rem, 3.5vw, 2rem);
+            color: #88ffcc;
+            text-align: right;
+            margin-top: 2vw;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 6vw;
+            margin: 6vw 0 8vw;
+        }
+
+        .btn {
+            border: none;
+            padding: 6vw 8vw;
+            font-size: clamp(1.3rem, 7vw, 4.5rem);
+            font-weight: bold;
+            border-radius: 20vw;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+            letter-spacing: 0.5vw;
+        }
+
+        .btn-primary {
+            background: #00775f;
+            border-bottom: 1.5vw solid #aaffdd;
+            color: white;
+            box-shadow: 0 2vw 0 #004d3b;
+        }
+
+        .btn-primary:active {
+            transform: translateY(1vw);
+            box-shadow: 0 1vw 0 #004d3b;
+        }
+
+        .btn-reset {
+            background: #3a2a2a;
+            border-bottom: 1.5vw solid #ff9966;
+            box-shadow: 0 2vw 0 #2a1e1e;
+        }
+
+        .results-area {
+            background: #050a18dd;
+            border-radius: 12vw;
+            padding: 8vw 6vw;
+            margin-top: 6vw;
+            border: 0.5vw solid gold;
+            box-shadow: 0 0 8vw rgba(255,215,0,0.6);
+        }
+
+        .results-title {
+            font-size: clamp(1.5rem, 8vw, 5rem);
+            text-align: center;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffd966, #ffb347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8vw;
+        }
+
+        .final-values {
+            display: flex;
+            flex-direction: column;
+            gap: 8vw;
+        }
+
+        .value-box {
+            background: #000000aa;
+            padding: 6vw;
+            border-radius: 12vw;
+            text-align: center;
+            border: 0.5vw solid #ffcc44;
+        }
+
+        .value-label {
+            font-size: clamp(1rem, 5.5vw, 3.5rem);
+            color: #ffdd99;
+            margin-bottom: 2vw;
+        }
+
+        .value-number {
+            font-size: clamp(2rem, 14vw, 9rem);
+            font-weight: 800;
+            font-family: 'Orbitron', monospace;
+            color: #fff0b5;
+            text-shadow: 0 0 4vw #ffae00;
+        }
+
+        .value-unit {
+            font-size: clamp(0.8rem, 4vw, 2.5rem);
+            color: #aaffdd;
+            margin-top: 2vw;
+        }
+
+        .note-msg {
+            text-align: center;
+            font-size: clamp(0.9rem, 4.5vw, 2.8rem);
+            margin-top: 6vw;
+            color: #ffcc88;
+        }
+
+        /* νέα πεδία */
+        .extra-fields {
+            background: #0a1022dd;
+            border-radius: 10vw;
+            padding: 7vw 6vw;
+            margin: 7vw 0 6vw;
+            border: 0.4vw solid #ffaa44;
+        }
+
+        .extra-title {
+            font-size: clamp(1.3rem, 6vw, 4rem);
+            color: #ffdd99;
+            text-align: center;
+            margin-bottom: 6vw;
+        }
+
+        .convergence-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5vw;
+            margin-bottom: 8vw;
+        }
+
+        .conv-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .conv-field label {
+            font-size: clamp(1rem, 4.5vw, 2.8rem);
+            color: #9effcf;
+            margin-bottom: 2vw;
+        }
+
+        .conv-field input, .conv-field select, .conv-field textarea {
+            background: #010515;
+            border: 0.4vw solid #ffaa44;
+            border-radius: 8vw;
+            padding: 4vw 6vw;
+            color: white;
+            font-size: clamp(1rem, 5vw, 3rem);
+            font-family: monospace;
+            width: 100%;
+        }
+
+        .conv-field textarea {
+            border-radius: 6vw;
+            resize: vertical;
+            min-height: 20vw;
+        }
+
+        .crew-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5vw;
+            margin-bottom: 6vw;
+        }
+
+        .save-btn {
+            background: #2a6b5e;
+            border-bottom: 1.5vw solid #ffdd88;
+            margin-top: 3vw;
+        }
+
+        .stored-section {
+            background: #050a18cc;
+            border-radius: 10vw;
+            padding: 7vw 5vw;
+            margin-top: 7vw;
+            border: 0.4vw solid #2affb6;
+        }
+
+        .stored-header {
+            font-size: clamp(1.3rem, 6vw, 4rem);
+            text-align: center;
+            color: #ffdd99;
+            margin-bottom: 6vw;
+        }
+
+        .vehicle-card {
+            background: #0c1126;
+            border-radius: 8vw;
+            padding: 5vw;
+            margin-bottom: 6vw;
+            border-left: 1.5vw solid #ffcc44;
+        }
+
+        .vehicle-title {
+            font-size: clamp(1.2rem, 5.5vw, 3.5rem);
+            font-weight: bold;
+            color: #ffdd99;
+        }
+
+        .vehicle-detail {
+            font-size: clamp(0.9rem, 4vw, 2.5rem);
+            color: #ccdeee;
+            margin-top: 3vw;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3vw;
+        }
+
+        .crew-detail {
+            font-size: clamp(0.9rem, 3.8vw, 2rem);
+            color: #aaffdd;
+            margin-top: 3vw;
+            padding: 2vw;
+            background: #00000055;
+            border-radius: 6vw;
+        }
+
+        .remarks-detail {
+            font-size: clamp(0.9rem, 3.8vw, 2rem);
+            color: #ffcc99;
+            margin-top: 3vw;
+            font-style: italic;
+        }
+
+        .delete-btn {
+            background: #6a2a2a;
+            border: none;
+            padding: 2vw 5vw;
+            font-size: clamp(0.9rem, 4vw, 2rem);
+            border-radius: 10vw;
+            color: white;
+            margin-top: 4vw;
+            cursor: pointer;
+        }
+
+        /* νέα κουμπιά εξαγωγής */
+        .export-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4vw;
+            justify-content: center;
+            margin: 5vw 0 4vw;
+        }
+        .export-btn {
+            background: #1f3a4a;
+            border: 0.3vw solid #ffaa44;
+            border-radius: 12vw;
+            padding: 3vw 6vw;
+            font-size: clamp(1rem, 4.5vw, 2.5rem);
+            font-weight: bold;
+            color: #ffdd99;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            flex: 1;
+            min-width: 30vw;
+        }
+        .export-btn:active {
+            transform: scale(0.97);
+        }
+
+        footer {
+            margin-top: 10vw;
+            text-align: center;
+            font-size: clamp(0.8rem, 3.5vw, 2rem);
+            color: #6a8cff;
+            border-top: 0.4vw solid cyan;
+            padding-top: 5vw;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div class="header">
+        <div class="logo">
+            <h1>⚡ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ ⚡</h1>
+            <p>POWERED BY GKARAS ROBOTICS — BALLISTIC SOLUTIONS</p>
+        </div>
+        <div class="lang-switch">
+            <button class="lang-btn" data-lang="el">🇬🇷 ΕΛΛΗΝΙΚΑ</button>
+            <button class="lang-btn" data-lang="en">🇬🇧 ENGLISH</button>
+        </div>
+    </div>
+
+    <button class="instructions-toggle-btn" id="toggleInstructionsBtn">📖 ΟΔΗΓΙΕΣ / INSTRUCTIONS ▼</button>
+    <div class="instructions-wrapper" id="instructionsWrapper">
+        <div class="instructions">
+            <h3 id="instrTitle">📐 ΟΔΗΓΙΕΣ ΜΗΔΕΝΙΣΜΟΥ</h3>
+            <div id="instrContent"><p>✔️ 5 βολές στον ίδιο στόχο.<br>✔️ Απόσταση (m) + αποκλίσεις X, Y (cm).<br>✔️ Υπολογισμός → μέσος όρος → mils → αντιστροφή προσήμου.<br>✔️ Συμπληρώστε άρμα, πλήρωμα, συγκλίσεις, παρατηρήσεις και αποθηκεύστε.</p></div>
+        </div>
+    </div>
+
+    <div class="shots-list" id="shotsContainer"></div>
+    <div class="action-buttons">
+        <button class="btn btn-primary" id="calculateBtn">🎯 ΥΠΟΛΟΓΙΣΜΟΣ / ZEROING</button>
+        <button class="btn btn-reset" id="resetBtn">⟳ ΕΚΚΙΝΗΣΗ / RESET</button>
+    </div>
+
+    <div class="results-area">
+        <div class="results-title" id="resultTitle">📡 ΤΕΛΙΚΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ</div>
+        <div class="final-values">
+            <div class="value-box">
+                <div class="value-label" id="deltaXLabel">ΔΙΟΡΘΩΣΗ ΟΡΙΖΟΝΤΙΑ (X) :</div>
+                <div class="value-number" id="finalX">0.00</div>
+                <div class="value-unit" id="xUnit">χιλιοστά πυροβολικού (mils)</div>
+            </div>
+            <div class="value-box">
+                <div class="value-label" id="deltaYLabel">ΔΙΟΡΘΩΣΗ ΚΑΘ' ΥΨΟΣ (Y) :</div>
+                <div class="value-number" id="finalY">0.00</div>
+                <div class="value-unit" id="yUnit">χιλιοστά πυροβολικού (mils)</div>
+            </div>
+        </div>
+        <div class="note-msg" id="noteMsg">⚠️ Αντιστροφή προσήμου (αντίθετο MPI)</div>
+    </div>
+
+    <!-- Πρόσθετα πεδία -->
+    <div class="extra-fields">
+        <div class="extra-title" id="extraTitle">📝 ΣΤΟΙΧΕΙΑ ΑΡΜΑΤΟΣ & ΠΛΗΡΩΜΑ</div>
+        <div class="convergence-row">
+            <div class="conv-field">
+                <label id="vehicleNumLabel">ΑΡΙΘΜΟΣ ΑΡΜΑΤΟΣ</label>
+                <input type="text" id="vehicleNumber" placeholder="π.χ. 234" value="">
+            </div>
+            <div class="conv-field">
+                <label id="convVertLabel">ΣΥΓΚΛΙΣΗ ΚΑΘ' ΥΨΟΣ (mils)</label>
+                <input type="number" id="convVert" step="0.1" value="0" placeholder="mils">
+            </div>
+            <div class="conv-field">
+                <label id="convHorLabel">ΣΥΓΚΛΙΣΗ ΚΑΤΑ ΔΙΕΥΘΥΝΣΗ (mils)</label>
+                <input type="number" id="convHor" step="0.1" value="0" placeholder="mils">
+            </div>
+            <div class="conv-field">
+                <label id="ammoLabel">ΕΙΔΟΣ ΠΥΡΟΜΑΧΙΚΟΥ</label>
+                <select id="ammoType">
+                    <option value="HEAT">HEAT</option>
+                    <option value="APFSDS">APFSDS</option>
+                    <option value="HE">HE</option>
+                    <option value="WP">WP</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="crew-grid">
+            <div class="conv-field">
+                <label id="commanderLabel">ΑΡΧΗΓΟΣ</label>
+                <input type="text" id="commander" placeholder="Ονοματεπώνυμο">
+            </div>
+            <div class="conv-field">
+                <label id="gunnerLabel">ΠΥΡΟΒΟΛΗΤΗΣ</label>
+                <input type="text" id="gunner" placeholder="Ονοματεπώνυμο">
+            </div>
+            <div class="conv-field">
+                <label id="loaderLabel">ΓΕΜΙΣΤΗΣ</label>
+                <input type="text" id="loader" placeholder="Ονοματεπώνυμο">
+            </div>
+            <div class="conv-field">
+                <label id="driverLabel">ΟΔΗΓΟΣ</label>
+                <input type="text" id="driver" placeholder="Ονοματεπώνυμο">
+            </div>
+        </div>
+        <div class="conv-field">
+            <label id="remarksLabel">ΠΑΡΑΤΗΡΗΣΕΙΣ</label>
+            <textarea id="remarks" rows="2" placeholder="Τυχόν παρατηρήσεις..."></textarea>
+        </div>
+        <button class="btn save-btn" id="saveBtn">💾 ΑΠΟΘΗΚΕΥΣΗ / SAVE</button>
+    </div>
+
+    <div class="stored-section" id="storedSection">
+        <div class="stored-header" id="storedHeader">📚 ΑΠΟΘΗΚΕΥΜΕΝΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ</div>
+        <div id="storedList"></div>
+        
+        <!-- νέα κουμπιά εξαγωγής -->
+        <div class="export-buttons">
+            <button class="export-btn" id="printBtn">🖨️ ΕΚΤΥΠΩΣΗ / PRINT</button>
+            <button class="export-btn" id="excelBtn">📊 EXCEL (XLS)</button>
+            <button class="export-btn" id="csvBtn">📄 CSV</button>
+        </div>
+        
+        <button id="clearAllBtn" class="delete-btn" style="background:#4a2a2a; width:100%; margin-top:4vw;">🗑 ΕΚΚΑΘΑΡΙΣΗ ΟΛΩΝ / CLEAR ALL</button>
+    </div>
+    <footer>© GKARAS ROBOTICS | Σύστημα διόρθωσης μέσης απόκλισης</footer>
+</div>
+
+<script>
+    let currentLang = 'el';
+    let instructionsVisible = false;
+    let currentZeroingX = 0;
+    let currentZeroingY = 0;
+
+    const texts = {
+        el: {
+            instrTitle: "📐 ΟΔΗΓΙΕΣ ΜΗΔΕΝΙΣΜΟΥ",
+            instrDesc: "<p>✔️ 5 βολές στον ίδιο στόχο.<br>✔️ Απόσταση (m) + αποκλίσεις X, Y (cm).<br>✔️ Υπολογισμός → μέσος όρος → mils → αντιστροφή προσήμου.<br>✔️ Συμπληρώστε άρμα, πλήρωμα, συγκλίσεις, παρατηρήσεις και αποθηκεύστε.</p>",
+            shotLabel: "ΒΟΛΗ",
+            distLabel: "ΑΠΟΣΤΑΣΗ (μέτρα)",
+            xLabel: "Απόκλιση X (εκατοστά)",
+            yLabel: "Απόκλιση Y (εκατοστά)",
+            calcBtn: "🎯 ΥΠΟΛΟΓΙΣΜΟΣ / ZEROING",
+            resetBtn: "⟳ ΕΚΚΙΝΗΣΗ / RESET",
+            resultTitle: "📡 ΤΕΛΙΚΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ",
+            deltaX: "ΔΙΟΡΘΩΣΗ ΟΡΙΖΟΝΤΙΑ (X) :",
+            deltaY: "ΔΙΟΡΘΩΣΗ ΚΑΘ' ΥΨΟΣ (Y) :",
+            unitMils: "χιλιοστά πυροβολικού (mils)",
+            noteMsg: "⚠️ Αντιστροφή προσήμου (αντίθετο MPI)",
+            toggleBtn: "📖 ΟΔΗΓΙΕΣ / INSTRUCTIONS ▼",
+            toggleClose: "📖 ΟΔΗΓΙΕΣ / INSTRUCTIONS ▲",
+            extraTitle: "📝 ΣΤΟΙΧΕΙΑ ΑΡΜΑΤΟΣ & ΠΛΗΡΩΜΑ",
+            vehicleNumLabel: "ΑΡΙΘΜΟΣ ΑΡΜΑΤΟΣ",
+            convVertLabel: "ΣΥΓΚΛΙΣΗ ΚΑΘ' ΥΨΟΣ (mils)",
+            convHorLabel: "ΣΥΓΚΛΙΣΗ ΚΑΤΑ ΔΙΕΥΘΥΝΣΗ (mils)",
+            ammoLabel: "ΕΙΔΟΣ ΠΥΡΟΜΑΧΙΚΟΥ",
+            commanderLabel: "ΑΡΧΗΓΟΣ",
+            gunnerLabel: "ΠΥΡΟΒΟΛΗΤΗΣ",
+            loaderLabel: "ΓΕΜΙΣΤΗΣ",
+            driverLabel: "ΟΔΗΓΟΣ",
+            remarksLabel: "ΠΑΡΑΤΗΡΗΣΕΙΣ",
+            saveBtn: "💾 ΑΠΟΘΗΚΕΥΣΗ / SAVE",
+            storedHeader: "📚 ΑΠΟΘΗΚΕΥΜΕΝΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ",
+            clearAll: "🗑 ΕΚΚΑΘΑΡΙΣΗ ΟΛΩΝ / CLEAR ALL",
+            delete: "ΔΙΑΓΡΑΦΗ",
+            noData: "Δεν υπάρχουν αποθηκευμένα άρματα.",
+            vehicle: "Άρμα",
+            zeroX: "Μηδενισμός X",
+            zeroY: "Μηδενισμός Y",
+            convV: "Σύγκλιση Ύψος",
+            convH: "Σύγκλιση Διεύθυνση",
+            ammo: "Πυρομαχικό",
+            crew: "Πλήρωμα",
+            remarks: "Παρατηρήσεις",
+            printBtn: "🖨️ ΕΚΤΥΠΩΣΗ / PRINT",
+            excelBtn: "📊 EXCEL (XLS)",
+            csvBtn: "📄 CSV"
+        },
+        en: {
+            instrTitle: "📐 ZEROING INSTRUCTIONS",
+            instrDesc: "<p>✔️ 5 rounds at same target.<br>✔️ Distance (m) + X,Y deviations (cm).<br>✔️ Calculate → mean → mils → invert sign.<br>✔️ Fill vehicle, crew, convergences, remarks and save.</p>",
+            shotLabel: "ROUND",
+            distLabel: "DISTANCE (meters)",
+            xLabel: "Deviation X (cm)",
+            yLabel: "Deviation Y (cm)",
+            calcBtn: "🎯 CALCULATE / ZEROING",
+            resetBtn: "⟳ RESET ALL",
+            resultTitle: "📡 FINAL ZEROING VALUES",
+            deltaX: "HORIZONTAL CORRECTION (X) :",
+            deltaY: "VERTICAL CORRECTION (Y) :",
+            unitMils: "artillery mils",
+            noteMsg: "⚠️ Sign inverted (opposite MPI)",
+            toggleBtn: "📖 INSTRUCTIONS / ΟΔΗΓΙΕΣ ▼",
+            toggleClose: "📖 INSTRUCTIONS / ΟΔΗΓΙΕΣ ▲",
+            extraTitle: "📝 VEHICLE & CREW DATA",
+            vehicleNumLabel: "VEHICLE NUMBER",
+            convVertLabel: "VERTICAL CONVERGENCE (mils)",
+            convHorLabel: "HORIZONTAL CONVERGENCE (mils)",
+            ammoLabel: "AMMUNITION TYPE",
+            commanderLabel: "COMMANDER",
+            gunnerLabel: "GUNNER",
+            loaderLabel: "LOADER",
+            driverLabel: "DRIVER",
+            remarksLabel: "REMARKS",
+            saveBtn: "💾 SAVE / ΑΠΟΘΗΚΕΥΣΗ",
+            storedHeader: "📚 STORED ZEROING VALUES",
+            clearAll: "🗑 CLEAR ALL / ΕΚΚΑΘΑΡΙΣΗ",
+            delete: "DELETE",
+            noData: "No stored vehicles.",
+            vehicle: "Vehicle",
+            zeroX: "Zeroing X",
+            zeroY: "Zeroing Y",
+            convV: "Vert Conv",
+            convH: "Hor Conv",
+            ammo: "Ammo",
+            crew: "Crew",
+            remarks: "Remarks",
+            printBtn: "🖨️ PRINT / ΕΚΤΥΠΩΣΗ",
+            excelBtn: "📊 EXCEL (XLS)",
+            csvBtn: "📄 CSV"
+        }
+    };
+
+    let shotFields = [];
+    let storedVehicles = [];
+
+    function loadStoredData() {
+        const data = localStorage.getItem("artillery_zeroing_data");
+        storedVehicles = data ? JSON.parse(data) : [];
+        renderStoredList();
+    }
+
+    function saveStoredData() {
+        localStorage.setItem("artillery_zeroing_data", JSON.stringify(storedVehicles));
+        renderStoredList();
+    }
+
+    function renderStoredList() {
+        const container = document.getElementById("storedList");
+        if (!container) return;
+        if (storedVehicles.length === 0) {
+            container.innerHTML = `<div style="color:#aaa; font-size:clamp(0.9rem,4vw,2rem); text-align:center;">${texts[currentLang].noData}</div>`;
+            return;
+        }
+        let html = "";
+        storedVehicles.forEach((v, idx) => {
+            html += `
+                <div class="vehicle-card">
+                    <div class="vehicle-title">${texts[currentLang].vehicle} ${v.vehicleNum}</div>
+                    <div class="vehicle-detail">
+                        <span>🎯 ${texts[currentLang].zeroX}: ${v.zeroingX.toFixed(2)} ${texts[currentLang].unitMils}</span>
+                        <span>🎯 ${texts[currentLang].zeroY}: ${v.zeroingY.toFixed(2)} ${texts[currentLang].unitMils}</span>
+                        <span>📐 ${texts[currentLang].convV}: ${v.convVert.toFixed(2)} mils</span>
+                        <span>📐 ${texts[currentLang].convH}: ${v.convHor.toFixed(2)} mils</span>
+                        <span>💣 ${texts[currentLang].ammo}: ${v.ammoType}</span>
+                    </div>`;
+            if (v.commander || v.gunner || v.loader || v.driver) {
+                html += `<div class="crew-detail">👥 ${texts[currentLang].crew}: ${v.commander || '-'} | ${v.gunner || '-'} | ${v.loader || '-'} | ${v.driver || '-'}</div>`;
+            }
+            if (v.remarks) {
+                html += `<div class="remarks-detail">📝 ${texts[currentLang].remarks}: ${v.remarks}</div>`;
+            }
+            html += `<button class="delete-btn" data-idx="${idx}">🗑 ${texts[currentLang].delete}</button>
+                </div>`;
+        });
+        container.innerHTML = html;
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.getAttribute('data-idx'));
+                storedVehicles.splice(idx, 1);
+                saveStoredData();
+            });
+        });
+    }
+
+    // --- Εξαγωγή CSV / EXCEL ---
+    function getCSVString() {
+        let headers = [
+            texts[currentLang].vehicle,
+            texts[currentLang].zeroX + " (mils)",
+            texts[currentLang].zeroY + " (mils)",
+            texts[currentLang].convV + " (mils)",
+            texts[currentLang].convH + " (mils)",
+            texts[currentLang].ammo,
+            texts[currentLang].commanderLabel,
+            texts[currentLang].gunnerLabel,
+            texts[currentLang].loaderLabel,
+            texts[currentLang].driverLabel,
+            texts[currentLang].remarks
+        ];
+        let rows = [headers];
+        for (let v of storedVehicles) {
+            rows.push([
+                v.vehicleNum,
+                v.zeroingX.toFixed(2),
+                v.zeroingY.toFixed(2),
+                v.convVert.toFixed(2),
+                v.convHor.toFixed(2),
+                v.ammoType,
+                v.commander || "",
+                v.gunner || "",
+                v.loader || "",
+                v.driver || "",
+                v.remarks || ""
+            ]);
+        }
+        return rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
+    }
+
+    function exportCSV() {
+        const csv = getCSVString();
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute("download", "artillery_zeroing_data.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    function exportExcel() {
+        const csv = getCSVString();
+        const blob = new Blob(["\uFEFF" + csv], { type: "application/vnd.ms-excel" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute("download", "artillery_zeroing_data.xls");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    function printStoredData() {
+        if (storedVehicles.length === 0) {
+            alert(currentLang === 'el' ? "Δεν υπάρχουν δεδομένα για εκτύπωση." : "No data to print.");
+            return;
+        }
+        const printWindow = window.open('', '_blank');
+        let printHtml = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>Αποθηκευμένες Τιμές Μηδενισμού</title>
+            <style>
+                body { font-family: 'Segoe UI', Arial, sans-serif; margin: 2rem; background: white; color: black; }
+                h1 { color: #1f3a4a; }
+                table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+                th, td { border: 1px solid #888; padding: 8px 12px; text-align: left; vertical-align: top; }
+                th { background: #2c3e50; color: white; }
+                .vehicle-group { margin-bottom: 2rem; }
+                .vehicle-title { font-size: 1.3rem; font-weight: bold; background: #e0eaff; padding: 0.5rem; }
+                .details { margin-left: 1rem; margin-top: 0.5rem; }
+            </style>
+        </head>
+        <body>
+            <h1>📚 Αποθηκευμένες Τιμές Μηδενισμού</h1>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Άρμα</th><th>Μηδενισμός X (mils)</th><th>Μηδενισμός Y (mils)</th>
+                        <th>Σύγκλιση Ύψος (mils)</th><th>Σύγκλιση Διεύθυνση (mils)</th><th>Πυρομαχικό</th>
+                        <th>Αρχηγός</th><th>Πυροβολητής</th><th>Γεμιστής</th><th>Οδηγός</th><th>Παρατηρήσεις</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        for (let v of storedVehicles) {
+            printHtml += `<tr>
+                <td>${v.vehicleNum}</td>
+                <td>${v.zeroingX.toFixed(2)}</td>
+                <td>${v.zeroingY.toFixed(2)}</td>
+                <td>${v.convVert.toFixed(2)}</td>
+                <td>${v.convHor.toFixed(2)}</td>
+                <td>${v.ammoType}</td>
+                <td>${v.commander || ''}</td>
+                <td>${v.gunner || ''}</td>
+                <td>${v.loader || ''}</td>
+                <td>${v.driver || ''}</td>
+                <td>${v.remarks || ''}</td>
+            </tr>`;
+        }
+        printHtml += `
+                </tbody>
+            </table>
+            <p><em>Εκτυπώθηκε: ${new Date().toLocaleString()}</em></p>
+        </body>
+        </html>`;
+        printWindow.document.write(printHtml);
+        printWindow.document.close();
+        printWindow.print();
+    }
+
+    function saveCurrentVehicle() {
+        const vehicleNum = document.getElementById("vehicleNumber").value.trim();
+        if (!vehicleNum) {
+            alert(currentLang === 'el' ? "Εισάγετε αριθμό άρματος" : "Enter vehicle number");
+            return;
+        }
+        const convVert = parseFloat(document.getElementById("convVert").value) || 0;
+        const convHor = parseFloat(document.getElementById("convHor").value) || 0;
+        const ammoType = document.getElementById("ammoType").value;
+        const commander = document.getElementById("commander").value.trim();
+        const gunner = document.getElementById("gunner").value.trim();
+        const loader = document.getElementById("loader").value.trim();
+        const driver = document.getElementById("driver").value.trim();
+        const remarks = document.getElementById("remarks").value.trim();
+
+        const newEntry = {
+            vehicleNum: vehicleNum,
+            zeroingX: currentZeroingX,
+            zeroingY: currentZeroingY,
+            convVert: convVert,
+            convHor: convHor,
+            ammoType: ammoType,
+            commander: commander,
+            gunner: gunner,
+            loader: loader,
+            driver: driver,
+            remarks: remarks
+        };
+        storedVehicles.push(newEntry);
+        saveStoredData();
+        document.getElementById("vehicleNumber").value = "";
+        document.getElementById("commander").value = "";
+        document.getElementById("gunner").value = "";
+        document.getElementById("loader").value = "";
+        document.getElementById("driver").value = "";
+        document.getElementById("remarks").value = "";
+        alert(currentLang === 'el' ? "Αποθηκεύτηκε!" : "Saved!");
+    }
+
+    function clearAllStorage() {
+        if (confirm(currentLang === 'el' ? "Διαγραφή όλων των αποθηκευμένων αρμάτων;" : "Delete all stored vehicles?")) {
+            storedVehicles = [];
+            saveStoredData();
+        }
+    }
+
+    function buildShotsUI() {
+        const container = document.getElementById('shotsContainer');
+        container.innerHTML = '';
+        shotFields = [];
+        for (let i = 0; i < 5; i++) {
+            const card = document.createElement('div');
+            card.className = 'shot-card';
+            const num = i+1;
+            card.innerHTML = `
+                <div class="shot-header">${texts[currentLang].shotLabel} ${num}</div>
+                <div class="input-row">
+                    <label>${texts[currentLang].distLabel}</label>
+                    <input type="number" id="dist_${i}" step="1" value="1200" placeholder="m">
+                    <div class="unit-hint">m</div>
+                </div>
+                <div class="input-row">
+                    <label>${texts[currentLang].xLabel}</label>
+                    <input type="number" id="devX_${i}" step="0.1" value="" placeholder="cm">
+                    <div class="unit-hint">cm</div>
+                </div>
+                <div class="input-row">
+                    <label>${texts[currentLang].yLabel}</label>
+                    <input type="number" id="devY_${i}" step="0.1" value="" placeholder="cm">
+                    <div class="unit-hint">cm</div>
+                </div>
+            `;
+            container.appendChild(card);
+            shotFields.push({
+                distInput: document.getElementById(`dist_${i}`),
+                xInput: document.getElementById(`devX_${i}`),
+                yInput: document.getElementById(`devY_${i}`)
+            });
+        }
+    }
+
+    function calculateZeroing() {
+        let sumX_cm = 0, sumY_cm = 0;
+        let sumDist = 0;
+        for (let i = 0; i < shotFields.length; i++) {
+            let dist = parseFloat(shotFields[i].distInput.value);
+            let xRaw = shotFields[i].xInput.value;
+            let yRaw = shotFields[i].yInput.value;
+            let x = (xRaw === '') ? 0 : parseFloat(xRaw);
+            let y = (yRaw === '') ? 0 : parseFloat(yRaw);
+            if (isNaN(dist) || dist <= 0) {
+                alert(currentLang === 'el' ? `Βολή ${i+1}: μη έγκυρη απόσταση` : `Shot ${i+1}: invalid distance`);
+                return;
+            }
+            if (isNaN(x)) x = 0;
+            if (isNaN(y)) y = 0;
+            sumX_cm += x;
+            sumY_cm += y;
+            sumDist += dist;
+        }
+        const meanX_cm = sumX_cm / 5;
+        const meanY_cm = sumY_cm / 5;
+        const avgDist = sumDist / 5;
+        const rawXMils = (meanX_cm / avgDist) * 10;
+        const rawYMils = (meanY_cm / avgDist) * 10;
+        currentZeroingX = -rawXMils;
+        currentZeroingY = -rawYMils;
+        document.getElementById('finalX').innerText = currentZeroingX.toFixed(2);
+        document.getElementById('finalY').innerText = currentZeroingY.toFixed(2);
+    }
+
+    function resetShots() {
+        for (let i = 0; i < shotFields.length; i++) {
+            shotFields[i].distInput.value = "1200";
+            shotFields[i].xInput.value = "";
+            shotFields[i].yInput.value = "";
+        }
+        currentZeroingX = 0;
+        currentZeroingY = 0;
+        document.getElementById('finalX').innerText = "0.00";
+        document.getElementById('finalY').innerText = "0.00";
+    }
+
+    function updateLanguageUI() {
+        document.getElementById('instrTitle').innerText = texts[currentLang].instrTitle;
+        document.getElementById('instrContent').innerHTML = texts[currentLang].instrDesc;
+        document.getElementById('calculateBtn').innerText = texts[currentLang].calcBtn;
+        document.getElementById('resetBtn').innerText = texts[currentLang].resetBtn;
+        document.getElementById('resultTitle').innerText = texts[currentLang].resultTitle;
+        document.getElementById('deltaXLabel').innerText = texts[currentLang].deltaX;
+        document.getElementById('deltaYLabel').innerText = texts[currentLang].deltaY;
+        document.getElementById('xUnit').innerText = texts[currentLang].unitMils;
+        document.getElementById('yUnit').innerText = texts[currentLang].unitMils;
+        document.getElementById('noteMsg').innerHTML = texts[currentLang].noteMsg;
+        document.getElementById('extraTitle').innerText = texts[currentLang].extraTitle;
+        document.getElementById('vehicleNumLabel').innerText = texts[currentLang].vehicleNumLabel;
+        document.getElementById('convVertLabel').innerText = texts[currentLang].convVertLabel;
+        document.getElementById('convHorLabel').innerText = texts[currentLang].convHorLabel;
+        document.getElementById('ammoLabel').innerText = texts[currentLang].ammoLabel;
+        document.getElementById('commanderLabel').innerText = texts[currentLang].commanderLabel;
+        document.getElementById('gunnerLabel').innerText = texts[currentLang].gunnerLabel;
+        document.getElementById('loaderLabel').innerText = texts[currentLang].loaderLabel;
+        document.getElementById('driverLabel').innerText = texts[currentLang].driverLabel;
+        document.getElementById('remarksLabel').innerText = texts[currentLang].remarksLabel;
+        document.getElementById('saveBtn').innerText = texts[currentLang].saveBtn;
+        document.getElementById('storedHeader').innerText = texts[currentLang].storedHeader;
+        document.getElementById('clearAllBtn').innerText = texts[currentLang].clearAll;
+        document.getElementById('printBtn').innerText = texts[currentLang].printBtn;
+        document.getElementById('excelBtn').innerText = texts[currentLang].excelBtn;
+        document.getElementById('csvBtn').innerText = texts[currentLang].csvBtn;
+        
+        const toggleBtn = document.getElementById('toggleInstructionsBtn');
+        toggleBtn.innerText = instructionsVisible ? texts[currentLang].toggleClose : texts[currentLang].toggleBtn;
+        for (let i = 0; i < shotFields.length; i++) {
+            const card = document.getElementById('shotsContainer').children[i];
+            if (card) {
+                const header = card.querySelector('.shot-header');
+                if (header) header.innerText = `${texts[currentLang].shotLabel} ${i+1}`;
+                const labels = card.querySelectorAll('.input-row label');
+                if (labels[0]) labels[0].innerText = texts[currentLang].distLabel;
+                if (labels[1]) labels[1].innerText = texts[currentLang].xLabel;
+                if (labels[2]) labels[2].innerText = texts[currentLang].yLabel;
+            }
+        }
+        renderStoredList();
+    }
+
+    function toggleInstructions() {
+        const wrapper = document.getElementById('instructionsWrapper');
+        const btn = document.getElementById('toggleInstructionsBtn');
+        if (instructionsVisible) {
+            wrapper.classList.remove('show');
+            instructionsVisible = false;
+            btn.innerText = texts[currentLang].toggleBtn;
+        } else {
+            wrapper.classList.add('show');
+            instructionsVisible = true;
+            btn.innerText = texts[currentLang].toggleClose;
+        }
+    }
+
+    function initLang() {
+        const btns = document.querySelectorAll('.lang-btn');
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const lang = btn.getAttribute('data-lang');
+                if (lang === 'el' || lang === 'en') {
+                    currentLang = lang;
+                    btns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    updateLanguageUI();
+                }
+            });
+        });
+        document.querySelector('.lang-btn[data-lang="el"]').classList.add('active');
+    }
+
+    function init() {
+        buildShotsUI();
+        initLang();
+        updateLanguageUI();
+        loadStoredData();
+        document.getElementById('calculateBtn').addEventListener('click', calculateZeroing);
+        document.getElementById('resetBtn').addEventListener('click', resetShots);
+        document.getElementById('toggleInstructionsBtn').addEventListener('click', toggleInstructions);
+        document.getElementById('saveBtn').addEventListener('click', saveCurrentVehicle);
+        document.getElementById('clearAllBtn').addEventListener('click', clearAllStorage);
+        document.getElementById('printBtn').addEventListener('click', printStoredData);
+        document.getElementById('excelBtn').addEventListener('click', exportExcel);
+        document.getElementById('csvBtn').addEventListener('click', exportCSV);
+    }
+    init();
+</script>
+</body>
+</html>
