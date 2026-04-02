@@ -3,12 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>ΣΥΣΤΗΜΑ ΔΙΑΧΕΙΡΙΣΗΣ ΤΙΜΩΝ ΜΗΔΕΝΙΣΜΟΥ | GKARAS ROBOTICS</title>
-    <meta property="og:title" content="ZEROING | GKARAS ROBOTICS">
-    <meta property="og:description" content="Υπολογισμός τιμών μηδενισμού">
-    <meta property="og:image" content="https://gkarasrobotics.github.io/ZEROING/preview.jpg">
-    <meta property="og:url" content="https://gkarasrobotics.github.io/ZEROING/">
-    <meta property="og:type" content="website">
+    <title>Πυροβολικό - Τιμές Μηδενισμού | GKARAS ROBOTICS</title>
     <style>
         * {
             margin: 0;
@@ -98,7 +93,6 @@
             box-shadow: 0 0 4vw #00ffe0;
         }
 
-        /* κουμπί οδηγιών */
         .instructions-toggle-btn {
             background: linear-gradient(135deg, #1f3a4a, #0f2a38);
             border: 0.4vw solid #2affb6;
@@ -253,6 +247,27 @@
             box-shadow: 0 2vw 0 #2a1e1e;
         }
 
+        /* νέα ενότητα: αρχικές τιμές μηδενισμού */
+        .initial-zeroing {
+            background: #0a1022cc;
+            border-radius: 10vw;
+            padding: 6vw;
+            margin: 6vw 0;
+            border: 0.4vw solid #ffaa44;
+        }
+        .initial-title {
+            font-size: clamp(1.3rem, 6vw, 3.5rem);
+            color: #ffdd99;
+            text-align: center;
+            margin-bottom: 5vw;
+        }
+        .initial-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 5vw;
+        }
+
+        /* αποτελέσματα διορθώσεων */
         .results-area {
             background: #050a18dd;
             border-radius: 12vw;
@@ -307,6 +322,23 @@
             margin-top: 2vw;
         }
 
+        /* νέο πλαίσιο τελικών τιμών για βλητικό υπολογιστή */
+        .final-firecontrol {
+            background: #050a18dd;
+            border-radius: 12vw;
+            padding: 8vw 6vw;
+            margin-top: 6vw;
+            border: 0.5vw solid #2affb6;
+            box-shadow: 0 0 8vw rgba(42,255,182,0.4);
+        }
+        .firecontrol-title {
+            font-size: clamp(1.3rem, 6vw, 4rem);
+            text-align: center;
+            font-weight: bold;
+            color: #c0ffee;
+            margin-bottom: 8vw;
+        }
+
         .note-msg {
             text-align: center;
             font-size: clamp(0.9rem, 4.5vw, 2.8rem);
@@ -314,7 +346,7 @@
             color: #ffcc88;
         }
 
-        /* νέα πεδία */
+        /* extra fields (άρμα, πλήρωμα) */
         .extra-fields {
             background: #0a1022dd;
             border-radius: 10vw;
@@ -443,7 +475,6 @@
             cursor: pointer;
         }
 
-        /* νέα κουμπιά εξαγωγής */
         .export-buttons {
             display: flex;
             flex-wrap: wrap;
@@ -496,34 +527,68 @@
     <div class="instructions-wrapper" id="instructionsWrapper">
         <div class="instructions">
             <h3 id="instrTitle">📐 ΟΔΗΓΙΕΣ ΜΗΔΕΝΙΣΜΟΥ</h3>
-            <div id="instrContent"><p>✔️ 5 βολές στον ίδιο στόχο.<br>✔️ Απόσταση (m) + αποκλίσεις X, Y (cm).<br>✔️ Υπολογισμός → μέσος όρος → mils → αντιστροφή προσήμου.<br>✔️ Συμπληρώστε άρμα, πλήρωμα, συγκλίσεις, παρατηρήσεις και αποθηκεύστε.</p></div>
+            <div id="instrContent"><p>✔️ 5 βολές στον ίδιο στόχο.<br>✔️ Απόσταση (m) + αποκλίσεις X, Y (cm).<br>✔️ Υπολογισμός → μέσος όρος → mils → αντιστροφή προσήμου (διορθώσεις).<br>✔️ Εισάγετε αρχικές τιμές μηδενισμού (mils) → προστίθενται στις διορθώσεις → τελικές τιμές για βλητικό υπολογιστή.<br>✔️ Συμπληρώστε άρμα, πλήρωμα, συγκλίσεις και αποθηκεύστε.</p></div>
         </div>
     </div>
 
     <div class="shots-list" id="shotsContainer"></div>
     <div class="action-buttons">
-        <button class="btn btn-primary" id="calculateBtn">🎯 ΥΠΟΛΟΓΙΣΜΟΣ / ZEROING</button>
-        <button class="btn btn-reset" id="resetBtn">⟳ ΕΚΚΙΝΗΣΗ / RESET</button>
+        <button class="btn btn-primary" id="calculateBtn">🎯 ΥΠΟΛΟΓΙΣΜΟΣ ΔΙΟΡΘΩΣΕΩΝ</button>
+        <button class="btn btn-reset" id="resetBtn">⟳ ΕΚΚΙΝΗΣΗ ΒΟΛΩΝ</button>
     </div>
 
+    <!-- ΑΡΧΙΚΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ (προσθήκη) -->
+    <div class="initial-zeroing">
+        <div class="initial-title" id="initialTitle">🔧 ΑΡΧΙΚΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ (mils)</div>
+        <div class="initial-fields">
+            <div class="conv-field">
+                <label id="initXLabel">Αρχικός Μηδενισμός X (Οριζόντια)</label>
+                <input type="number" id="initZeroX" step="0.1" value="0" placeholder="mils">
+            </div>
+            <div class="conv-field">
+                <label id="initYLabel">Αρχικός Μηδενισμός Y (Καθ' ύψος)</label>
+                <input type="number" id="initZeroY" step="0.1" value="0" placeholder="mils">
+            </div>
+        </div>
+    </div>
+
+    <!-- ΠΛΑΙΣΙΟ ΔΙΟΡΘΩΣΗΣ (μετονομασμένο) -->
     <div class="results-area">
-        <div class="results-title" id="resultTitle">📡 ΤΕΛΙΚΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ</div>
+        <div class="results-title" id="correctionTitle">📐 ΔΙΟΡΘΩΣΗ ΤΙΜΩΝ ΜΗΔΕΝΙΣΜΟΥ ΚΑΤΑ</div>
         <div class="final-values">
             <div class="value-box">
-                <div class="value-label" id="deltaXLabel">ΔΙΟΡΘΩΣΗ ΟΡΙΖΟΝΤΙΑ (X) :</div>
-                <div class="value-number" id="finalX">0.00</div>
-                <div class="value-unit" id="xUnit">χιλιοστά πυροβολικού (mils)</div>
+                <div class="value-label" id="corrXLabel">ΔΙΟΡΘΩΣΗ ΟΡΙΖΟΝΤΙΑ (X) :</div>
+                <div class="value-number" id="correctionX">0.00</div>
+                <div class="value-unit" id="xUnitCorr">χιλιοστά πυροβολικού (mils)</div>
             </div>
             <div class="value-box">
-                <div class="value-label" id="deltaYLabel">ΔΙΟΡΘΩΣΗ ΚΑΘ' ΥΨΟΣ (Y) :</div>
-                <div class="value-number" id="finalY">0.00</div>
-                <div class="value-unit" id="yUnit">χιλιοστά πυροβολικού (mils)</div>
+                <div class="value-label" id="corrYLabel">ΔΙΟΡΘΩΣΗ ΚΑΘ' ΥΨΟΣ (Y) :</div>
+                <div class="value-number" id="correctionY">0.00</div>
+                <div class="value-unit" id="yUnitCorr">χιλιοστά πυροβολικού (mils)</div>
             </div>
         </div>
         <div class="note-msg" id="noteMsg">⚠️ Αντιστροφή προσήμου (αντίθετο MPI)</div>
     </div>
 
-    <!-- Πρόσθετα πεδία -->
+    <!-- ΤΕΛΙΚΕΣ ΤΙΜΕΣ ΓΙΑ ΒΛΗΤΙΚΟ ΥΠΟΛΟΓΙΣΤΗ (προσθήκη αρχικών + διορθώσεις) -->
+    <div class="final-firecontrol">
+        <div class="firecontrol-title" id="firecontrolTitle">🎯 ΤΕΛΙΚΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ ΓΙΑ ΒΛΗΤΙΚΟ ΥΠΟΛΟΓΙΣΤΗ</div>
+        <div class="final-values">
+            <div class="value-box">
+                <div class="value-label" id="finalXLabel">ΤΕΛΙΚΗ ΤΙΜΗ X (Οριζόντια) :</div>
+                <div class="value-number" id="finalX">0.00</div>
+                <div class="value-unit" id="xUnitFinal">χιλιοστά πυροβολικού (mils)</div>
+            </div>
+            <div class="value-box">
+                <div class="value-label" id="finalYLabel">ΤΕΛΙΚΗ ΤΙΜΗ Y (Καθ' ύψος) :</div>
+                <div class="value-number" id="finalY">0.00</div>
+                <div class="value-unit" id="yUnitFinal">χιλιοστά πυροβολικού (mils)</div>
+            </div>
+        </div>
+        <div class="note-msg" id="finalNote">➕ Οι τελικές τιμές προκύπτουν από Αρχικές + Διόρθωση</div>
+    </div>
+
+    <!-- Στοιχεία άρματος & αποθήκευση -->
     <div class="extra-fields">
         <div class="extra-title" id="extraTitle">📝 ΣΤΟΙΧΕΙΑ ΑΡΜΑΤΟΣ & ΠΛΗΡΩΜΑ</div>
         <div class="convergence-row">
@@ -575,17 +640,15 @@
         <button class="btn save-btn" id="saveBtn">💾 ΑΠΟΘΗΚΕΥΣΗ / SAVE</button>
     </div>
 
+    <!-- Αποθηκευμένες τιμές -->
     <div class="stored-section" id="storedSection">
         <div class="stored-header" id="storedHeader">📚 ΑΠΟΘΗΚΕΥΜΕΝΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ</div>
         <div id="storedList"></div>
-        
-        <!-- νέα κουμπιά εξαγωγής -->
         <div class="export-buttons">
             <button class="export-btn" id="printBtn">🖨️ ΕΚΤΥΠΩΣΗ / PRINT</button>
             <button class="export-btn" id="excelBtn">📊 EXCEL (XLS)</button>
             <button class="export-btn" id="csvBtn">📄 CSV</button>
         </div>
-        
         <button id="clearAllBtn" class="delete-btn" style="background:#4a2a2a; width:100%; margin-top:4vw;">🗑 ΕΚΚΑΘΑΡΙΣΗ ΟΛΩΝ / CLEAR ALL</button>
     </div>
     <footer>© GKARAS ROBOTICS | Σύστημα διόρθωσης μέσης απόκλισης</footer>
@@ -594,24 +657,31 @@
 <script>
     let currentLang = 'el';
     let instructionsVisible = false;
-    let currentZeroingX = 0;
-    let currentZeroingY = 0;
+    let currentCorrectionX = 0;   // διορθωση σε mils (αντίστροφο MPI)
+    let currentCorrectionY = 0;
 
     const texts = {
         el: {
             instrTitle: "📐 ΟΔΗΓΙΕΣ ΜΗΔΕΝΙΣΜΟΥ",
-            instrDesc: "<p>✔️ 5 βολές στον ίδιο στόχο.<br>✔️ Απόσταση (m) + αποκλίσεις X, Y (cm).<br>✔️ Υπολογισμός → μέσος όρος → mils → αντιστροφή προσήμου.<br>✔️ Συμπληρώστε άρμα, πλήρωμα, συγκλίσεις, παρατηρήσεις και αποθηκεύστε.</p>",
+            instrDesc: "<p>✔️ 5 βολές στον ίδιο στόχο.<br>✔️ Απόσταση (m) + αποκλίσεις X, Y (cm).<br>✔️ Υπολογισμός → μέσος όρος → mils → αντιστροφή προσήμου (διορθώσεις).<br>✔️ Εισάγετε αρχικές τιμές μηδενισμού (mils) → προστίθενται στις διορθώσεις → τελικές τιμές για βλητικό υπολογιστή.<br>✔️ Συμπληρώστε άρμα, πλήρωμα, συγκλίσεις και αποθηκεύστε.</p>",
             shotLabel: "ΒΟΛΗ",
             distLabel: "ΑΠΟΣΤΑΣΗ (μέτρα)",
             xLabel: "Απόκλιση X (εκατοστά)",
             yLabel: "Απόκλιση Y (εκατοστά)",
-            calcBtn: "🎯 ΥΠΟΛΟΓΙΣΜΟΣ / ZEROING",
-            resetBtn: "⟳ ΕΚΚΙΝΗΣΗ / RESET",
-            resultTitle: "📡 ΤΕΛΙΚΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ",
-            deltaX: "ΔΙΟΡΘΩΣΗ ΟΡΙΖΟΝΤΙΑ (X) :",
-            deltaY: "ΔΙΟΡΘΩΣΗ ΚΑΘ' ΥΨΟΣ (Y) :",
+            calcBtn: "🎯 ΥΠΟΛΟΓΙΣΜΟΣ ΔΙΟΡΘΩΣΕΩΝ",
+            resetBtn: "⟳ ΕΚΚΙΝΗΣΗ ΒΟΛΩΝ",
+            correctionTitle: "📐 ΔΙΟΡΘΩΣΗ ΤΙΜΩΝ ΜΗΔΕΝΙΣΜΟΥ ΚΑΤΑ",
+            corrXLabel: "ΔΙΟΡΘΩΣΗ ΟΡΙΖΟΝΤΙΑ (X) :",
+            corrYLabel: "ΔΙΟΡΘΩΣΗ ΚΑΘ' ΥΨΟΣ (Y) :",
             unitMils: "χιλιοστά πυροβολικού (mils)",
             noteMsg: "⚠️ Αντιστροφή προσήμου (αντίθετο MPI)",
+            firecontrolTitle: "🎯 ΤΕΛΙΚΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ ΓΙΑ ΒΛΗΤΙΚΟ ΥΠΟΛΟΓΙΣΤΗ",
+            finalXLabel: "ΤΕΛΙΚΗ ΤΙΜΗ X (Οριζόντια) :",
+            finalYLabel: "ΤΕΛΙΚΗ ΤΙΜΗ Y (Καθ' ύψος) :",
+            finalNote: "➕ Οι τελικές τιμές προκύπτουν από Αρχικές + Διόρθωση",
+            initialTitle: "🔧 ΑΡΧΙΚΕΣ ΤΙΜΕΣ ΜΗΔΕΝΙΣΜΟΥ (mils)",
+            initXLabel: "Αρχικός Μηδενισμός X (Οριζόντια)",
+            initYLabel: "Αρχικός Μηδενισμός Y (Καθ' ύψος)",
             toggleBtn: "📖 ΟΔΗΓΙΕΣ / INSTRUCTIONS ▼",
             toggleClose: "📖 ΟΔΗΓΙΕΣ / INSTRUCTIONS ▲",
             extraTitle: "📝 ΣΤΟΙΧΕΙΑ ΑΡΜΑΤΟΣ & ΠΛΗΡΩΜΑ",
@@ -643,18 +713,25 @@
         },
         en: {
             instrTitle: "📐 ZEROING INSTRUCTIONS",
-            instrDesc: "<p>✔️ 5 rounds at same target.<br>✔️ Distance (m) + X,Y deviations (cm).<br>✔️ Calculate → mean → mils → invert sign.<br>✔️ Fill vehicle, crew, convergences, remarks and save.</p>",
+            instrDesc: "<p>✔️ 5 rounds at same target.<br>✔️ Distance (m) + X,Y deviations (cm).<br>✔️ Calculate → mean → mils → invert sign (corrections).<br>✔️ Enter initial zeroing values (mils) → added to corrections → final values for fire control.<br>✔️ Fill vehicle, crew, convergences and save.</p>",
             shotLabel: "ROUND",
             distLabel: "DISTANCE (meters)",
             xLabel: "Deviation X (cm)",
             yLabel: "Deviation Y (cm)",
-            calcBtn: "🎯 CALCULATE / ZEROING",
-            resetBtn: "⟳ RESET ALL",
-            resultTitle: "📡 FINAL ZEROING VALUES",
-            deltaX: "HORIZONTAL CORRECTION (X) :",
-            deltaY: "VERTICAL CORRECTION (Y) :",
+            calcBtn: "🎯 CALCULATE CORRECTIONS",
+            resetBtn: "⟳ RESET SHOTS",
+            correctionTitle: "📐 ZEROING VALUE CORRECTION",
+            corrXLabel: "HORIZONTAL CORRECTION (X) :",
+            corrYLabel: "VERTICAL CORRECTION (Y) :",
             unitMils: "artillery mils",
             noteMsg: "⚠️ Sign inverted (opposite MPI)",
+            firecontrolTitle: "🎯 FINAL ZEROING VALUES FOR FIRE CONTROL",
+            finalXLabel: "FINAL X VALUE (Horizontal) :",
+            finalYLabel: "FINAL Y VALUE (Vertical) :",
+            finalNote: "➕ Final values = Initial + Correction",
+            initialTitle: "🔧 INITIAL ZEROING VALUES (mils)",
+            initXLabel: "Initial Zeroing X (Horizontal)",
+            initYLabel: "Initial Zeroing Y (Vertical)",
             toggleBtn: "📖 INSTRUCTIONS / ΟΔΗΓΙΕΣ ▼",
             toggleClose: "📖 INSTRUCTIONS / ΟΔΗΓΙΕΣ ▲",
             extraTitle: "📝 VEHICLE & CREW DATA",
@@ -738,171 +815,68 @@
         });
     }
 
-    // --- Εξαγωγή CSV / EXCEL ---
-    function getCSVString() {
-        let headers = [
-            texts[currentLang].vehicle,
-            texts[currentLang].zeroX + " (mils)",
-            texts[currentLang].zeroY + " (mils)",
-            texts[currentLang].convV + " (mils)",
-            texts[currentLang].convH + " (mils)",
-            texts[currentLang].ammo,
-            texts[currentLang].commanderLabel,
-            texts[currentLang].gunnerLabel,
-            texts[currentLang].loaderLabel,
-            texts[currentLang].driverLabel,
-            texts[currentLang].remarks
-        ];
-        let rows = [headers];
-        for (let v of storedVehicles) {
-            rows.push([
-                v.vehicleNum,
-                v.zeroingX.toFixed(2),
-                v.zeroingY.toFixed(2),
-                v.convVert.toFixed(2),
-                v.convHor.toFixed(2),
-                v.ammoType,
-                v.commander || "",
-                v.gunner || "",
-                v.loader || "",
-                v.driver || "",
-                v.remarks || ""
-            ]);
-        }
-        return rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
+    function updateFinalValues() {
+        // Ανάκτηση αρχικών τιμών μηδενισμού
+        let initX = parseFloat(document.getElementById("initZeroX").value);
+        let initY = parseFloat(document.getElementById("initZeroY").value);
+        if (isNaN(initX)) initX = 0;
+        if (isNaN(initY)) initY = 0;
+        const finalX = initX + currentCorrectionX;
+        const finalY = initY + currentCorrectionY;
+        document.getElementById('finalX').innerText = finalX.toFixed(2);
+        document.getElementById('finalY').innerText = finalY.toFixed(2);
     }
 
-    function exportCSV() {
-        const csv = getCSVString();
-        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-        const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        link.href = url;
-        link.setAttribute("download", "artillery_zeroing_data.csv");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+    function calculateZeroing() {
+        let sumX_cm = 0, sumY_cm = 0;
+        let sumDist = 0;
+        for (let i = 0; i < shotFields.length; i++) {
+            let dist = parseFloat(shotFields[i].distInput.value);
+            let xRaw = shotFields[i].xInput.value;
+            let yRaw = shotFields[i].yInput.value;
+            let x = (xRaw === '') ? 0 : parseFloat(xRaw);
+            let y = (yRaw === '') ? 0 : parseFloat(yRaw);
+            if (isNaN(dist) || dist <= 0) {
+                alert(currentLang === 'el' ? `Βολή ${i+1}: μη έγκυρη απόσταση` : `Shot ${i+1}: invalid distance`);
+                return;
+            }
+            if (isNaN(x)) x = 0;
+            if (isNaN(y)) y = 0;
+            sumX_cm += x;
+            sumY_cm += y;
+            sumDist += dist;
+        }
+        const meanX_cm = sumX_cm / 5;
+        const meanY_cm = sumY_cm / 5;
+        const avgDist = sumDist / 5;
+        const rawXMils = (meanX_cm / avgDist) * 10;
+        const rawYMils = (meanY_cm / avgDist) * 10;
+        currentCorrectionX = -rawXMils;
+        currentCorrectionY = -rawYMils;
+        document.getElementById('correctionX').innerText = currentCorrectionX.toFixed(2);
+        document.getElementById('correctionY').innerText = currentCorrectionY.toFixed(2);
+        updateFinalValues();
     }
 
-    function exportExcel() {
-        const csv = getCSVString();
-        const blob = new Blob(["\uFEFF" + csv], { type: "application/vnd.ms-excel" });
-        const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        link.href = url;
-        link.setAttribute("download", "artillery_zeroing_data.xls");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+    function resetShots() {
+        for (let i = 0; i < shotFields.length; i++) {
+            shotFields[i].distInput.value = "1200";
+            shotFields[i].xInput.value = "";
+            shotFields[i].yInput.value = "";
+        }
+        currentCorrectionX = 0;
+        currentCorrectionY = 0;
+        document.getElementById('correctionX').innerText = "0.00";
+        document.getElementById('correctionY').innerText = "0.00";
+        updateFinalValues();
     }
 
-    function printStoredData() {
-        if (storedVehicles.length === 0) {
-            alert(currentLang === 'el' ? "Δεν υπάρχουν δεδομένα για εκτύπωση." : "No data to print.");
-            return;
-        }
-        const printWindow = window.open('', '_blank');
-        let printHtml = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset="UTF-8">
-            <title>Αποθηκευμένες Τιμές Μηδενισμού</title>
-            <style>
-                body { font-family: 'Segoe UI', Arial, sans-serif; margin: 2rem; background: white; color: black; }
-                h1 { color: #1f3a4a; }
-                table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
-                th, td { border: 1px solid #888; padding: 8px 12px; text-align: left; vertical-align: top; }
-                th { background: #2c3e50; color: white; }
-                .vehicle-group { margin-bottom: 2rem; }
-                .vehicle-title { font-size: 1.3rem; font-weight: bold; background: #e0eaff; padding: 0.5rem; }
-                .details { margin-left: 1rem; margin-top: 0.5rem; }
-            </style>
-        </head>
-        <body>
-            <h1>📚 Αποθηκευμένες Τιμές Μηδενισμού</h1>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Άρμα</th><th>Μηδενισμός X (mils)</th><th>Μηδενισμός Y (mils)</th>
-                        <th>Σύγκλιση Ύψος (mils)</th><th>Σύγκλιση Διεύθυνση (mils)</th><th>Πυρομαχικό</th>
-                        <th>Αρχηγός</th><th>Πυροβολητής</th><th>Γεμιστής</th><th>Οδηγός</th><th>Παρατηρήσεις</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
-        for (let v of storedVehicles) {
-            printHtml += `<tr>
-                <td>${v.vehicleNum}</td>
-                <td>${v.zeroingX.toFixed(2)}</td>
-                <td>${v.zeroingY.toFixed(2)}</td>
-                <td>${v.convVert.toFixed(2)}</td>
-                <td>${v.convHor.toFixed(2)}</td>
-                <td>${v.ammoType}</td>
-                <td>${v.commander || ''}</td>
-                <td>${v.gunner || ''}</td>
-                <td>${v.loader || ''}</td>
-                <td>${v.driver || ''}</td>
-                <td>${v.remarks || ''}</td>
-            </tr>`;
-        }
-        printHtml += `
-                </tbody>
-            </table>
-            <p><em>Εκτυπώθηκε: ${new Date().toLocaleString()}</em></p>
-        </body>
-        </html>`;
-        printWindow.document.write(printHtml);
-        printWindow.document.close();
-        printWindow.print();
-    }
-
-    function saveCurrentVehicle() {
-        const vehicleNum = document.getElementById("vehicleNumber").value.trim();
-        if (!vehicleNum) {
-            alert(currentLang === 'el' ? "Εισάγετε αριθμό άρματος" : "Enter vehicle number");
-            return;
-        }
-        const convVert = parseFloat(document.getElementById("convVert").value) || 0;
-        const convHor = parseFloat(document.getElementById("convHor").value) || 0;
-        const ammoType = document.getElementById("ammoType").value;
-        const commander = document.getElementById("commander").value.trim();
-        const gunner = document.getElementById("gunner").value.trim();
-        const loader = document.getElementById("loader").value.trim();
-        const driver = document.getElementById("driver").value.trim();
-        const remarks = document.getElementById("remarks").value.trim();
-
-        const newEntry = {
-            vehicleNum: vehicleNum,
-            zeroingX: currentZeroingX,
-            zeroingY: currentZeroingY,
-            convVert: convVert,
-            convHor: convHor,
-            ammoType: ammoType,
-            commander: commander,
-            gunner: gunner,
-            loader: loader,
-            driver: driver,
-            remarks: remarks
-        };
-        storedVehicles.push(newEntry);
-        saveStoredData();
-        document.getElementById("vehicleNumber").value = "";
-        document.getElementById("commander").value = "";
-        document.getElementById("gunner").value = "";
-        document.getElementById("loader").value = "";
-        document.getElementById("driver").value = "";
-        document.getElementById("remarks").value = "";
-        alert(currentLang === 'el' ? "Αποθηκεύτηκε!" : "Saved!");
-    }
-
-    function clearAllStorage() {
-        if (confirm(currentLang === 'el' ? "Διαγραφή όλων των αποθηκευμένων αρμάτων;" : "Delete all stored vehicles?")) {
-            storedVehicles = [];
-            saveStoredData();
-        }
+    // Παρακολούθηση αλλαγών στα αρχικά πεδία
+    function bindInitialFields() {
+        const initX = document.getElementById("initZeroX");
+        const initY = document.getElementById("initZeroY");
+        initX.addEventListener('input', () => updateFinalValues());
+        initY.addEventListener('input', () => updateFinalValues());
     }
 
     function buildShotsUI() {
@@ -940,46 +914,149 @@
         }
     }
 
-    function calculateZeroing() {
-        let sumX_cm = 0, sumY_cm = 0;
-        let sumDist = 0;
-        for (let i = 0; i < shotFields.length; i++) {
-            let dist = parseFloat(shotFields[i].distInput.value);
-            let xRaw = shotFields[i].xInput.value;
-            let yRaw = shotFields[i].yInput.value;
-            let x = (xRaw === '') ? 0 : parseFloat(xRaw);
-            let y = (yRaw === '') ? 0 : parseFloat(yRaw);
-            if (isNaN(dist) || dist <= 0) {
-                alert(currentLang === 'el' ? `Βολή ${i+1}: μη έγκυρη απόσταση` : `Shot ${i+1}: invalid distance`);
-                return;
-            }
-            if (isNaN(x)) x = 0;
-            if (isNaN(y)) y = 0;
-            sumX_cm += x;
-            sumY_cm += y;
-            sumDist += dist;
+    function saveCurrentVehicle() {
+        const vehicleNum = document.getElementById("vehicleNumber").value.trim();
+        if (!vehicleNum) {
+            alert(currentLang === 'el' ? "Εισάγετε αριθμό άρματος" : "Enter vehicle number");
+            return;
         }
-        const meanX_cm = sumX_cm / 5;
-        const meanY_cm = sumY_cm / 5;
-        const avgDist = sumDist / 5;
-        const rawXMils = (meanX_cm / avgDist) * 10;
-        const rawYMils = (meanY_cm / avgDist) * 10;
-        currentZeroingX = -rawXMils;
-        currentZeroingY = -rawYMils;
-        document.getElementById('finalX').innerText = currentZeroingX.toFixed(2);
-        document.getElementById('finalY').innerText = currentZeroingY.toFixed(2);
+        const convVert = parseFloat(document.getElementById("convVert").value) || 0;
+        const convHor = parseFloat(document.getElementById("convHor").value) || 0;
+        const ammoType = document.getElementById("ammoType").value;
+        const commander = document.getElementById("commander").value.trim();
+        const gunner = document.getElementById("gunner").value.trim();
+        const loader = document.getElementById("loader").value.trim();
+        const driver = document.getElementById("driver").value.trim();
+        const remarks = document.getElementById("remarks").value.trim();
+
+        // Αποθηκεύουμε τις τελικές τιμές μηδενισμού (που προκύπτουν από αρχικές + διορθώσεις)
+        const initX = parseFloat(document.getElementById("initZeroX").value) || 0;
+        const initY = parseFloat(document.getElementById("initZeroY").value) || 0;
+        const finalZeroX = initX + currentCorrectionX;
+        const finalZeroY = initY + currentCorrectionY;
+
+        const newEntry = {
+            vehicleNum: vehicleNum,
+            zeroingX: finalZeroX,
+            zeroingY: finalZeroY,
+            convVert: convVert,
+            convHor: convHor,
+            ammoType: ammoType,
+            commander: commander,
+            gunner: gunner,
+            loader: loader,
+            driver: driver,
+            remarks: remarks
+        };
+        storedVehicles.push(newEntry);
+        saveStoredData();
+        document.getElementById("vehicleNumber").value = "";
+        document.getElementById("commander").value = "";
+        document.getElementById("gunner").value = "";
+        document.getElementById("loader").value = "";
+        document.getElementById("driver").value = "";
+        document.getElementById("remarks").value = "";
+        alert(currentLang === 'el' ? "Αποθηκεύτηκε!" : "Saved!");
     }
 
-    function resetShots() {
-        for (let i = 0; i < shotFields.length; i++) {
-            shotFields[i].distInput.value = "1200";
-            shotFields[i].xInput.value = "";
-            shotFields[i].yInput.value = "";
+    function clearAllStorage() {
+        if (confirm(currentLang === 'el' ? "Διαγραφή όλων των αποθηκευμένων αρμάτων;" : "Delete all stored vehicles?")) {
+            storedVehicles = [];
+            saveStoredData();
         }
-        currentZeroingX = 0;
-        currentZeroingY = 0;
-        document.getElementById('finalX').innerText = "0.00";
-        document.getElementById('finalY').innerText = "0.00";
+    }
+
+    // CSV / EXCEL / PRINT (ίδια λογική με πριν, αλλά εξάγει αποθηκευμένα)
+    function getCSVString() {
+        let headers = [
+            texts[currentLang].vehicle,
+            texts[currentLang].zeroX + " (mils)",
+            texts[currentLang].zeroY + " (mils)",
+            texts[currentLang].convV + " (mils)",
+            texts[currentLang].convH + " (mils)",
+            texts[currentLang].ammo,
+            texts[currentLang].commanderLabel,
+            texts[currentLang].gunnerLabel,
+            texts[currentLang].loaderLabel,
+            texts[currentLang].driverLabel,
+            texts[currentLang].remarks
+        ];
+        let rows = [headers];
+        for (let v of storedVehicles) {
+            rows.push([
+                v.vehicleNum,
+                v.zeroingX.toFixed(2),
+                v.zeroingY.toFixed(2),
+                v.convVert.toFixed(2),
+                v.convHor.toFixed(2),
+                v.ammoType,
+                v.commander || "",
+                v.gunner || "",
+                v.loader || "",
+                v.driver || "",
+                v.remarks || ""
+            ]);
+        }
+        return rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+    }
+
+    function exportCSV() {
+        const csv = getCSVString();
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute("download", "artillery_zeroing_data.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    function exportExcel() {
+        const csv = getCSVString();
+        const blob = new Blob(["\uFEFF" + csv], { type: "application/vnd.ms-excel" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute("download", "artillery_zeroing_data.xls");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    function printStoredData() {
+        if (storedVehicles.length === 0) {
+            alert(currentLang === 'el' ? "Δεν υπάρχουν δεδομένα για εκτύπωση." : "No data to print.");
+            return;
+        }
+        const printWindow = window.open('', '_blank');
+        let printHtml = `
+        <!DOCTYPE html>
+        <html>
+        <head><meta charset="UTF-8"><title>Αποθηκευμένες Τιμές Μηδενισμού</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 2rem; }
+            table { border-collapse: collapse; width: 100%; }
+            th, td { border: 1px solid #888; padding: 8px; text-align: left; }
+            th { background: #2c3e50; color: white; }
+        </style>
+        </head>
+        <body><h1>Αποθηκευμένες Τιμές Μηδενισμού</h1>
+        <table><thead><tr><th>Άρμα</th><th>Μηδενισμός X (mils)</th><th>Μηδενισμός Y (mils)</th>
+        <th>Σύγκλιση Ύψος</th><th>Σύγκλιση Διεύθυνση</th><th>Πυρομαχικό</th>
+        <th>Αρχηγός</th><th>Πυροβολητής</th><th>Γεμιστής</th><th>Οδηγός</th><th>Παρατηρήσεις</th></tr></thead><tbody>`;
+        for (let v of storedVehicles) {
+            printHtml += `<tr><td>${v.vehicleNum}</td><td>${v.zeroingX.toFixed(2)}</td><td>${v.zeroingY.toFixed(2)}</td>
+            <td>${v.convVert.toFixed(2)}</td><td>${v.convHor.toFixed(2)}</td><td>${v.ammoType}</td>
+            <td>${v.commander || ''}</td><td>${v.gunner || ''}</td><td>${v.loader || ''}</td>
+            <td>${v.driver || ''}</td><td>${v.remarks || ''}</td></tr>`;
+        }
+        printHtml += `</tbody></table><p>Εκτυπώθηκε: ${new Date().toLocaleString()}</p></body></html>`;
+        printWindow.document.write(printHtml);
+        printWindow.document.close();
+        printWindow.print();
     }
 
     function updateLanguageUI() {
@@ -987,12 +1064,21 @@
         document.getElementById('instrContent').innerHTML = texts[currentLang].instrDesc;
         document.getElementById('calculateBtn').innerText = texts[currentLang].calcBtn;
         document.getElementById('resetBtn').innerText = texts[currentLang].resetBtn;
-        document.getElementById('resultTitle').innerText = texts[currentLang].resultTitle;
-        document.getElementById('deltaXLabel').innerText = texts[currentLang].deltaX;
-        document.getElementById('deltaYLabel').innerText = texts[currentLang].deltaY;
-        document.getElementById('xUnit').innerText = texts[currentLang].unitMils;
-        document.getElementById('yUnit').innerText = texts[currentLang].unitMils;
+        document.getElementById('correctionTitle').innerText = texts[currentLang].correctionTitle;
+        document.getElementById('corrXLabel').innerText = texts[currentLang].corrXLabel;
+        document.getElementById('corrYLabel').innerText = texts[currentLang].corrYLabel;
+        document.getElementById('xUnitCorr').innerText = texts[currentLang].unitMils;
+        document.getElementById('yUnitCorr').innerText = texts[currentLang].unitMils;
         document.getElementById('noteMsg').innerHTML = texts[currentLang].noteMsg;
+        document.getElementById('firecontrolTitle').innerText = texts[currentLang].firecontrolTitle;
+        document.getElementById('finalXLabel').innerText = texts[currentLang].finalXLabel;
+        document.getElementById('finalYLabel').innerText = texts[currentLang].finalYLabel;
+        document.getElementById('xUnitFinal').innerText = texts[currentLang].unitMils;
+        document.getElementById('yUnitFinal').innerText = texts[currentLang].unitMils;
+        document.getElementById('finalNote').innerHTML = texts[currentLang].finalNote;
+        document.getElementById('initialTitle').innerText = texts[currentLang].initialTitle;
+        document.getElementById('initXLabel').innerText = texts[currentLang].initXLabel;
+        document.getElementById('initYLabel').innerText = texts[currentLang].initYLabel;
         document.getElementById('extraTitle').innerText = texts[currentLang].extraTitle;
         document.getElementById('vehicleNumLabel').innerText = texts[currentLang].vehicleNumLabel;
         document.getElementById('convVertLabel').innerText = texts[currentLang].convVertLabel;
@@ -1009,7 +1095,7 @@
         document.getElementById('printBtn').innerText = texts[currentLang].printBtn;
         document.getElementById('excelBtn').innerText = texts[currentLang].excelBtn;
         document.getElementById('csvBtn').innerText = texts[currentLang].csvBtn;
-        
+
         const toggleBtn = document.getElementById('toggleInstructionsBtn');
         toggleBtn.innerText = instructionsVisible ? texts[currentLang].toggleClose : texts[currentLang].toggleBtn;
         for (let i = 0; i < shotFields.length; i++) {
@@ -1061,6 +1147,7 @@
         initLang();
         updateLanguageUI();
         loadStoredData();
+        bindInitialFields();
         document.getElementById('calculateBtn').addEventListener('click', calculateZeroing);
         document.getElementById('resetBtn').addEventListener('click', resetShots);
         document.getElementById('toggleInstructionsBtn').addEventListener('click', toggleInstructions);
@@ -1069,6 +1156,7 @@
         document.getElementById('printBtn').addEventListener('click', printStoredData);
         document.getElementById('excelBtn').addEventListener('click', exportExcel);
         document.getElementById('csvBtn').addEventListener('click', exportCSV);
+        updateFinalValues();
     }
     init();
 </script>
